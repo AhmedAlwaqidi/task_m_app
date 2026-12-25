@@ -1,5 +1,10 @@
 {
   "skills": {
+    "api-client-dio": {
+      "computedHash": "f2237d28334abfb5ff05201c9d21005a90ac0f18304f8d7d3dfae0787589e968",
+      "skillPath": "skills/api-client-dio/SKILL.md",
+      "sourceType": "local"
+    },
     "caveman": {
       "commit": "95227c7c981aa64e97c2398cb3d704e2612fe4b7",
       "computedHash": "b51af74aacdadbc3c2d6bb79f05db58dc521854b87f7ffabd48faf286a81ed31",
@@ -27,6 +32,11 @@
       "skillPath": "skills/dart3-idioms-and-coding-standards/SKILL.md",
       "source": "zakariaf/Flutter-Skills",
       "sourceType": "github"
+    },
+    "flutter-clean-architecture": {
+      "computedHash": "32966a95aefb26cff2f2b72a6e3e2130e1c3a18e4de65b381f65081e2181328e",
+      "skillPath": "skills/flutter-clean-architecture/SKILL.md",
+      "sourceType": "local"
     },
     "flutter-conventions-index": {
       "commit": "e073e5ea10c963d2c52ab1e423bd314c28a56154",
@@ -56,6 +66,11 @@
       "source": "JuliusBrussee/caveman",
       "sourceType": "github"
     },
+    "riverpod-clean-architecture": {
+      "computedHash": "e67425ab398f54d114363c792af8143abfb65c4241f61a6ccc98e972226bb735",
+      "skillPath": "skills/riverpod-clean-architecture/SKILL.md",
+      "sourceType": "local"
+    },
     "surgical-patch": {
       "commit": "95227c7c981aa64e97c2398cb3d704e2612fe4b7",
       "computedHash": "5fa48d8d44e476bd633b0dc856b8342a715b5d5416b01778df5d6245b360c9df",
@@ -69,6 +84,11 @@
       "skillPath": "skills/testing-strategy/SKILL.md",
       "source": "zakariaf/Flutter-Skills",
       "sourceType": "github"
+    },
+    "typed-results-and-failures": {
+      "computedHash": "406f68941e38058602ed9e1dcc284091186724cf5f73e8c5987ec91c10f9ddc8",
+      "skillPath": "skills/typed-results-and-failures/SKILL.md",
+      "sourceType": "local"
     },
     "verify-and-stop": {
       "commit": "95227c7c981aa64e97c2398cb3d704e2612fe4b7",
