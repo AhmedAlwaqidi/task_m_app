@@ -1,0 +1,89 @@
+{
+  "skills": {
+    "caveman": {
+      "commit": "95227c7c981aa64e97c2398cb3d704e2612fe4b7",
+      "computedHash": "b51af74aacdadbc3c2d6bb79f05db58dc521854b87f7ffabd48faf286a81ed31",
+      "skillPath": "skills/caveman/SKILL.md",
+      "source": "JuliusBrussee/caveman",
+      "sourceType": "github"
+    },
+    "caveman-compress": {
+      "commit": "95227c7c981aa64e97c2398cb3d704e2612fe4b7",
+      "computedHash": "fe66a5fe14b80da85b027dcefccf5618aa5cf84ec2c21b7b1e454c489618c259",
+      "skillPath": "skills/caveman-compress/SKILL.md",
+      "source": "JuliusBrussee/caveman",
+      "sourceType": "github"
+    },
+    "caveman-stats": {
+      "commit": "95227c7c981aa64e97c2398cb3d704e2612fe4b7",
+      "computedHash": "d251db3bb634d4359fd378ff0e09df17681cf304929bcc3b88d3a25553c32ba2",
+      "skillPath": "skills/caveman-stats/SKILL.md",
+      "source": "JuliusBrussee/caveman",
+      "sourceType": "github"
+    },
+    "dart3-idioms-and-coding-standards": {
+      "commit": "e073e5ea10c963d2c52ab1e423bd314c28a56154",
+      "computedHash": "a091e4c04ef0114038dea1ccae5fc69325e2acae4704d07e2709c5adf2b8778e",
+      "skillPath": "skills/dart3-idioms-and-coding-standards/SKILL.md",
+      "source": "zakariaf/Flutter-Skills",
+      "sourceType": "github"
+    },
+    "flutter-conventions-index": {
+      "commit": "e073e5ea10c963d2c52ab1e423bd314c28a56154",
+      "computedHash": "de48515a59273b8de9619659d9e53276d9def1dad22c50fab67d1e762579f608",
+      "skillPath": "skills/flutter-conventions-index/SKILL.md",
+      "source": "zakariaf/Flutter-Skills",
+      "sourceType": "github"
+    },
+    "flutter-performance": {
+      "commit": "e073e5ea10c963d2c52ab1e423bd314c28a56154",
+      "computedHash": "8ca8b7a4171f91bc1d67f8ab235b1941896ef98e5cf4c9411dcc9db7c264404e",
+      "skillPath": "skills/flutter-performance/SKILL.md",
+      "source": "zakariaf/Flutter-Skills",
+      "sourceType": "github"
+    },
+    "investigate-first": {
+      "commit": "95227c7c981aa64e97c2398cb3d704e2612fe4b7",
+      "computedHash": "129b1eba6d106c1d095baefd30578c6303b93119fcd21bd5583ebd34592f3acc",
+      "skillPath": "skills/investigate-first/SKILL.md",
+      "source": "JuliusBrussee/caveman",
+      "sourceType": "github"
+    },
+    "lean-build": {
+      "commit": "95227c7c981aa64e97c2398cb3d704e2612fe4b7",
+      "computedHash": "aee8fbb86c5e1e5066089293423f71dd6a87ab37486c360cd4488ef2fe96c7a7",
+      "skillPath": "skills/lean-build/SKILL.md",
+      "source": "JuliusBrussee/caveman",
+      "sourceType": "github"
+    },
+    "surgical-patch": {
+      "commit": "95227c7c981aa64e97c2398cb3d704e2612fe4b7",
+      "computedHash": "5fa48d8d44e476bd633b0dc856b8342a715b5d5416b01778df5d6245b360c9df",
+      "skillPath": "skills/surgical-patch/SKILL.md",
+      "source": "JuliusBrussee/caveman",
+      "sourceType": "github"
+    },
+    "testing-strategy": {
+      "commit": "e073e5ea10c963d2c52ab1e423bd314c28a56154",
+      "computedHash": "23eb06101d09cc0ef6b06806b2e9c493a2cb20d7e5eb42ff47c4bff81a6825c9",
+      "skillPath": "skills/testing-strategy/SKILL.md",
+      "source": "zakariaf/Flutter-Skills",
+      "sourceType": "github"
+    },
+    "verify-and-stop": {
+      "commit": "95227c7c981aa64e97c2398cb3d704e2612fe4b7",
+      "computedHash": "130048a85c3d028f9e8bb9fa923143b11b55511c9c43ab3f155b6c8022e48f56",
+      "skillPath": "skills/verify-and-stop/SKILL.md",
+      "source": "JuliusBrussee/caveman",
+      "sourceType": "github"
+    },
+    "widget-composition": {
+      "commit": "e073e5ea10c963d2c52ab1e423bd314c28a56154",
+      "computedHash": "36a33699be2f51f0dc748da97935298973946716d1d38c7945323ae816fb7fd1",
+      "skillPath": "skills/widget-composition/SKILL.md",
+      "source": "zakariaf/Flutter-Skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
