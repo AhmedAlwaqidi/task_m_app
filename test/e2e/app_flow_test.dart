@@ -141,6 +141,45 @@ void main() {
     expect(projectRepo.createCalls.single['name'], 'Inbox');
   });
 
+  testWidgets('task description shows in the tile and opens on tap', (
+    tester,
+  ) async {
+    const longDescription =
+        'Buy milk, eggs and bread, then walk the dog and water the plants.';
+    await pumpApp(
+      tester,
+      setup: () {
+        authRepo.meResult = const Ok(_user);
+        taskRepo.listResult = Ok([
+          const Task(
+            id: 1,
+            title: 'Groceries',
+            description: longDescription,
+            status: TaskStatus.todo,
+            priority: TaskPriority.medium,
+          ),
+          const Task(
+            id: 2,
+            title: 'No description here',
+            status: TaskStatus.todo,
+            priority: TaskPriority.low,
+          ),
+        ]);
+      },
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text(longDescription), findsOneWidget);
+    expect(find.text('No description here'), findsOneWidget);
+
+    await tester.tap(find.text(longDescription));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Groceries'), findsNWidgets(2));
+    expect(find.byType(SelectableText), findsOneWidget);
+    expect(find.text('No description'), findsNothing);
+  });
+
   testWidgets('authenticated session shows tasks and logs out from profile', (
     tester,
   ) async {

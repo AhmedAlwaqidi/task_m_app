@@ -153,19 +153,44 @@ class _TaskTile extends ConsumerWidget {
                 )
               : null,
         ),
-        subtitle: Row(
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
           children: [
-            _PriorityChip(priority: task.priority),
-            if (task.project != null) ...[
-              const SizedBox(width: 8),
-              Icon(Icons.circle, size: 8, color: _projectColor(task.project!)),
-              const SizedBox(width: 4),
-              Text(task.project!.name, style: theme.textTheme.bodySmall),
+            if (_hasDescription) ...[
+              _DescriptionPreview(task: task),
+              const SizedBox(height: 6),
             ],
+            Row(
+              children: [
+                _PriorityChip(priority: task.priority),
+                if (task.project != null) ...[
+                  const SizedBox(width: 8),
+                  Icon(
+                    Icons.circle,
+                    size: 8,
+                    color: _projectColor(task.project!),
+                  ),
+                  const SizedBox(width: 4),
+                  Flexible(
+                    child: Text(
+                      task.project!.name,
+                      style: theme.textTheme.bodySmall,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
+              ],
+            ),
           ],
         ),
       ),
     );
+  }
+
+  bool get _hasDescription {
+    final description = task.description?.trim();
+    return description != null && description.isNotEmpty;
   }
 
   Color _projectColor(ProjectRef project) {
@@ -175,6 +200,97 @@ class _TaskTile extends ConsumerWidget {
       return Colors.blue;
     }
     return Color(0xFF000000 | value);
+  }
+}
+
+/// Two-line preview of a task's description; tapping opens the full text.
+class _DescriptionPreview extends StatelessWidget {
+  const _DescriptionPreview({required this.task});
+
+  final Task task;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return InkWell(
+      borderRadius: BorderRadius.circular(4),
+      onTap: () => _showTaskDetail(context, task),
+      child: Text(
+        task.description!.trim(),
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+        style: theme.textTheme.bodySmall?.copyWith(
+          color: task.isDone
+              ? theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.7)
+              : theme.colorScheme.onSurfaceVariant,
+        ),
+      ),
+    );
+  }
+}
+
+Future<void> _showTaskDetail(BuildContext context, Task task) {
+  return showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    showDragHandle: true,
+    builder: (_) => _TaskDetailSheet(task: task),
+  );
+}
+
+class _TaskDetailSheet extends StatelessWidget {
+  const _TaskDetailSheet({required this.task});
+
+  final Task task;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final description = task.description?.trim();
+    return SafeArea(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.of(context).size.height * 0.75,
+        ),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                task.title,
+                style: theme.textTheme.titleLarge,
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  _PriorityChip(priority: task.priority),
+                  const SizedBox(width: 8),
+                  Text(
+                    task.isDone ? 'Done' : task.status.value,
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              SelectableText(
+                description == null || description.isEmpty
+                    ? 'No description'
+                    : description,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: description == null || description.isEmpty
+                      ? theme.colorScheme.onSurfaceVariant
+                      : null,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }
 
