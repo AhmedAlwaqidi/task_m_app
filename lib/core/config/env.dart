@@ -7,11 +7,12 @@ abstract final class Env {
   /// Base URL of the TaskFlow API.
   ///
   /// Override at build time with:
+  /// `flutter run --dart-define=BASE_URL=http://localhost:8000/api/v1`
   /// `flutter run --dart-define=BASE_URL=http://10.0.2.2:8000/api/v1`
   /// (Android emulator reaches the host through `10.0.2.2`).
   static const String apiBaseUrl = String.fromEnvironment(
     'BASE_URL',
-    defaultValue: 'http://localhost:8000/api/v1',
+    defaultValue: 'https://task-m-production-4382d1ac.up.railway.app/api/v1',
   );
 
   /// Timeout applied when establishing a connection to the API.
