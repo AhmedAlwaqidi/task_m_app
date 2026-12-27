@@ -140,8 +140,35 @@ final class TasksNotifier extends Notifier<TasksState> {
     result.fold(onOk: (updated) => _replace(updated), onErr: (_) {});
   }
 
+  /// Updates a task in place when it succeeds.
+  Future<Failure?> update(
+    int id, {
+    String? title,
+    String? description,
+    TaskPriority? priority,
+    DateTime? dueAt,
+  }) async {
+    final result = await _repository.update(
+      id,
+      title: title,
+      description: description,
+      priority: priority,
+      dueAt: dueAt,
+    );
+    return result.fold(
+      onOk: (updated) {
+        _replace(updated);
+        return null;
+      },
+      onErr: (failure) async {
+        await refresh();
+        return failure;
+      },
+    );
+  }
+
   /// Deletes a task, removing it from the current list optimistically.
-  Future<void> delete(int id) async {
+  Future<Failure?> delete(int id) async {
     final current = state;
     if (current is TasksLoaded) {
       state = current.copyWithTasks(
@@ -149,9 +176,13 @@ final class TasksNotifier extends Notifier<TasksState> {
       );
     }
     final result = await _repository.delete(id);
-    if (result is Err) {
-      await refresh();
-    }
+    return result.fold(
+      onOk: (_) => null,
+      onErr: (failure) async {
+        await refresh();
+        return failure;
+      },
+    );
   }
 
   void _replace(Task updated) {

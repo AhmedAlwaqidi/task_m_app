@@ -13,6 +13,7 @@ import 'package:task_m_app/features/tasks/domain/entities/task.dart';
 import 'package:task_m_app/features/tasks/domain/entities/task_priority.dart';
 import 'package:task_m_app/features/tasks/domain/entities/task_status.dart';
 import 'package:task_m_app/features/tasks/presentation/providers/task_providers.dart';
+import 'package:task_m_app/features/tasks/presentation/screens/task_form_screen.dart';
 
 import '../fakes.dart';
 
@@ -203,5 +204,262 @@ void main() {
     await tester.pumpAndSettle();
     expect(authRepo.logoutCalls, 1);
     expect(find.byType(LoginScreen), findsOneWidget);
+  });
+
+  testWidgets('project menu delete confirm: cancel keeps the project', (
+    tester,
+  ) async {
+    await pumpApp(
+      tester,
+      setup: () {
+        authRepo.meResult = const Ok(_user);
+        projectRepo.listResult = Ok([_project(1)]);
+      },
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.folder_outlined));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.more_vert));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Delete project?'), findsOneWidget);
+    await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Project 1'), findsOneWidget);
+    expect(projectRepo.deleteCalls, isEmpty);
+  });
+
+  testWidgets('project menu delete confirm: confirming deletes', (
+    tester,
+  ) async {
+    await pumpApp(
+      tester,
+      setup: () {
+        authRepo.meResult = const Ok(_user);
+        projectRepo.listResult = Ok([_project(1)]);
+      },
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.folder_outlined));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.more_vert));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
+    await tester.pumpAndSettle();
+
+    expect(projectRepo.deleteCalls, [1]);
+    expect(find.text('No projects yet'), findsOneWidget);
+  });
+
+  testWidgets('project menu archive confirm: cancel makes no update call', (
+    tester,
+  ) async {
+    await pumpApp(
+      tester,
+      setup: () {
+        authRepo.meResult = const Ok(_user);
+        projectRepo.listResult = Ok([_project(1)]);
+      },
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.folder_outlined));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.more_vert));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Archive'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Archive project?'), findsOneWidget);
+    await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
+    await tester.pumpAndSettle();
+
+    expect(projectRepo.updateCalls, isEmpty);
+    expect(projectRepo.deleteCalls, isEmpty);
+  });
+
+  testWidgets('project swipe left shows delete confirm: cancel keeps it', (
+    tester,
+  ) async {
+    await pumpApp(
+      tester,
+      setup: () {
+        authRepo.meResult = const Ok(_user);
+        projectRepo.listResult = Ok([_project(1)]);
+      },
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.folder_outlined));
+    await tester.pumpAndSettle();
+
+    await tester.drag(find.text('Project 1'), const Offset(-480, 0));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Delete project?'), findsOneWidget);
+    await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Project 1'), findsOneWidget);
+    expect(projectRepo.deleteCalls, isEmpty);
+  });
+
+  testWidgets('task tile right swipe opens the edit screen', (tester) async {
+    await pumpApp(
+      tester,
+      setup: () {
+        authRepo.meResult = const Ok(_user);
+        taskRepo.listResult = Ok([_task(1)]);
+      },
+    );
+    await tester.pumpAndSettle();
+
+    await tester.drag(find.text('Task 1'), const Offset(480, 0));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(TaskFormScreen), findsOneWidget);
+    expect(find.text('Edit task'), findsOneWidget);
+    expect(taskRepo.updateCalls, isEmpty);
+  });
+
+  testWidgets('task tile left swipe shows delete confirm: cancel keeps it', (
+    tester,
+  ) async {
+    await pumpApp(
+      tester,
+      setup: () {
+        authRepo.meResult = const Ok(_user);
+        taskRepo.listResult = Ok([_task(1)]);
+      },
+    );
+    await tester.pumpAndSettle();
+
+    await tester.drag(find.text('Task 1'), const Offset(-480, 0));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Delete task?'), findsOneWidget);
+    await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Task 1'), findsOneWidget);
+    expect(taskRepo.deleteCalls, isEmpty);
+  });
+
+  testWidgets('task tile left swipe confirm: confirming deletes', (
+    tester,
+  ) async {
+    await pumpApp(
+      tester,
+      setup: () {
+        authRepo.meResult = const Ok(_user);
+        taskRepo.listResult = Ok([_task(1)]);
+      },
+    );
+    await tester.pumpAndSettle();
+
+    await tester.drag(find.text('Task 1'), const Offset(-480, 0));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
+    await tester.pumpAndSettle();
+
+    expect(taskRepo.deleteCalls, [1]);
+    expect(find.text('No tasks yet'), findsOneWidget);
+  });
+
+  testWidgets('task form create calls create and pops back', (tester) async {
+    await pumpApp(
+      tester,
+      setup: () {
+        authRepo.meResult = const Ok(_user);
+        taskRepo.listResult = Ok([]);
+      },
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.add));
+    await tester.pumpAndSettle();
+    expect(find.byType(TaskFormScreen), findsOneWidget);
+
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Title'),
+      'Write tests',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Description (optional)'),
+      'Cover the new flows',
+    );
+    taskRepo.createResult = Ok(
+      const Task(
+        id: 10,
+        title: 'Write tests',
+        status: TaskStatus.todo,
+        priority: TaskPriority.medium,
+      ),
+    );
+    taskRepo.listResult = Ok([
+      const Task(
+        id: 10,
+        title: 'Write tests',
+        status: TaskStatus.todo,
+        priority: TaskPriority.medium,
+      ),
+    ]);
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Create'));
+    await tester.pumpAndSettle();
+
+    expect(taskRepo.createCalls.single, 'Write tests');
+    expect(taskRepo.updateCalls, isEmpty);
+    expect(find.byType(TaskFormScreen), findsNothing);
+    expect(find.text('Write tests'), findsOneWidget);
+  });
+
+  testWidgets('task form edit calls update and pops back', (tester) async {
+    await pumpApp(
+      tester,
+      setup: () {
+        authRepo.meResult = const Ok(_user);
+        taskRepo.listResult = Ok([_task(1)]);
+      },
+    );
+    await tester.pumpAndSettle();
+
+    await tester.drag(find.text('Task 1'), const Offset(480, 0));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(TaskFormScreen), findsOneWidget);
+    expect(find.widgetWithText(TextFormField, 'Task 1'), findsOneWidget);
+
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Task 1'),
+      'Renamed from form',
+    );
+    taskRepo.updateResult = Ok(_task(1));
+    taskRepo.listResult = Ok([
+      Task(
+        id: 1,
+        title: 'Renamed from form',
+        status: TaskStatus.todo,
+        priority: TaskPriority.medium,
+      ),
+    ]);
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Save'));
+    await tester.pumpAndSettle();
+
+    expect(taskRepo.updateCalls.single['id'], 1);
+    expect(taskRepo.updateCalls.single['title'], 'Renamed from form');
+    expect(taskRepo.createCalls, isEmpty);
+    expect(find.byType(TaskFormScreen), findsNothing);
   });
 }

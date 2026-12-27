@@ -7,6 +7,8 @@ import '../../features/auth/presentation/screens/profile_screen.dart';
 import '../../features/auth/presentation/screens/register_screen.dart';
 import '../../features/auth/presentation/screens/splash_screen.dart';
 import '../../features/projects/presentation/screens/projects_screen.dart';
+import '../../features/tasks/domain/entities/task.dart';
+import '../../features/tasks/presentation/screens/task_form_screen.dart';
 import '../../features/tasks/presentation/screens/tasks_screen.dart';
 import 'routes.dart';
 
@@ -43,6 +45,17 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: Routes.tasks,
         builder: (context, state) => const TasksScreen(),
+      ),
+      GoRoute(
+        path: Routes.taskNew,
+        builder: (context, state) => const TaskFormScreen(),
+      ),
+      GoRoute(
+        path: Routes.taskEdit,
+        builder: (context, state) => TaskFormScreen(
+          taskId: int.tryParse(state.pathParameters['id'] ?? ''),
+          task: state.extra is Task ? state.extra as Task : null,
+        ),
       ),
       GoRoute(
         path: Routes.projects,

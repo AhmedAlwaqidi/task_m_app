@@ -102,7 +102,24 @@ class _ProjectTile extends ConsumerWidget {
         padding: const EdgeInsets.only(right: 24),
         child: const Icon(Icons.delete_outline, color: Colors.white),
       ),
-      onDismissed: (_) => notifier.delete(project.id),
+      confirmDismiss: (_) async {
+        final ok = await showConfirmDialog(
+          context,
+          title: 'Delete project?',
+          message: 'Delete "${project.name}"? This action cannot be undone.',
+          confirmLabel: 'Delete',
+          destructive: true,
+        );
+        if (!ok) {
+          return false;
+        }
+        final failure = await notifier.delete(project.id);
+        if (failure != null && context.mounted) {
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text(failure.message)));
+        }
+        return ok;
+      },
       child: ListTile(
         leading: CircleAvatar(
           backgroundColor: _projectColor(project.color),
@@ -118,11 +135,42 @@ class _ProjectTile extends ConsumerWidget {
         ),
         subtitle: Text('${project.tasksCount} tasks'),
         trailing: PopupMenuButton<String>(
-          onSelected: (action) {
+          onSelected: (action) async {
             if (action == 'rename') {
               _showRenameSheet(context, ref, project);
             } else if (action == 'archive') {
-              notifier.toggleArchived(project);
+              if (project.isArchived) {
+                await notifier.toggleArchived(project);
+                return;
+              }
+              final ok = await showConfirmDialog(
+                context,
+                title: 'Archive project?',
+                message:
+                    'Archive "${project.name}"? You can restore it later.',
+                confirmLabel: 'Archive',
+              );
+              if (!ok) {
+                return;
+              }
+              await notifier.toggleArchived(project);
+            } else if (action == 'delete') {
+              final ok = await showConfirmDialog(
+                context,
+                title: 'Delete project?',
+                message:
+                    'Delete "${project.name}"? This action cannot be undone.',
+                confirmLabel: 'Delete',
+                destructive: true,
+              );
+              if (!ok) {
+                return;
+              }
+              final failure = await notifier.delete(project.id);
+              if (failure != null && context.mounted) {
+                ScaffoldMessenger.of(context)
+                    .showSnackBar(SnackBar(content: Text(failure.message)));
+              }
             }
           },
           itemBuilder: (context) => [
@@ -142,6 +190,13 @@ class _ProjectTile extends ConsumerWidget {
                       : Icons.archive_outlined,
                 ),
                 title: Text(project.isArchived ? 'Unarchive' : 'Archive'),
+              ),
+            ),
+            const PopupMenuItem(
+              value: 'delete',
+              child: ListTile(
+                leading: Icon(Icons.delete_outline, color: Colors.red),
+                title: Text('Delete', style: TextStyle(color: Colors.red)),
               ),
             ),
           ],
