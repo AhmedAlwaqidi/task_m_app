@@ -54,10 +54,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
         ],
       ),
       floatingActionButton: FloatingActionButton(
-        onPressed: () => context.push(
-          Routes.taskNew,
-          extra: widget.projectId,
-        ),
+        onPressed: () => context.push(Routes.taskNew, extra: widget.projectId),
         child: const Icon(Icons.add),
       ),
       body: switch (state) {
@@ -170,9 +167,8 @@ class _TaskTile extends ConsumerWidget {
       onDismissed: (_) async {
         final failure = await notifier.delete(task.id);
         if (failure != null && context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(failure.message)),
-          );
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text(failure.message)));
         }
       },
       child: CheckboxListTile(
@@ -194,27 +190,7 @@ class _TaskTile extends ConsumerWidget {
               _DescriptionPreview(task: task),
               const SizedBox(height: 6),
             ],
-            Row(
-              children: [
-                _PriorityChip(priority: task.priority),
-                if (task.project != null) ...[
-                  const SizedBox(width: 8),
-                  Icon(
-                    Icons.circle,
-                    size: 8,
-                    color: _projectColor(task.project!),
-                  ),
-                  const SizedBox(width: 4),
-                  Flexible(
-                    child: Text(
-                      task.project!.name,
-                      style: theme.textTheme.bodySmall,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ],
-              ],
-            ),
+            _PriorityChip(priority: task.priority),
           ],
         ),
       ),
@@ -301,10 +277,7 @@ class _TaskDetailSheet extends StatelessWidget {
               Row(
                 children: [
                   Expanded(
-                    child: Text(
-                      task.title,
-                      style: theme.textTheme.titleLarge,
-                    ),
+                    child: Text(task.title, style: theme.textTheme.titleLarge),
                   ),
                   TextButton.icon(
                     onPressed: onEdit,

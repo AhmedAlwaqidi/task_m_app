@@ -166,22 +166,25 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
                       maxLines: 3,
                     ),
                     const SizedBox(height: 12),
-                    DropdownButtonFormField<int>(
-                      value: _projectId,
-                      decoration: const InputDecoration(
-                        labelText: 'Project',
-                      ),
-                      items: [
-                        for (final project in projects)
-                          DropdownMenuItem(
-                            value: project.id,
-                            child: Text(project.name),
-                          ),
-                      ],
-                      onChanged: (value) => setState(() => _projectId = value),
-                      validator: (value) =>
-                          value == null ? 'Select a project' : null,
-                    ),
+                    // DropdownButtonFormField<int>(
+                    //   value: _projectId != null &&
+                    //           projects.any((p) => p.id == _projectId)
+                    //       ? _projectId
+                    //       : null,
+                    //   decoration: const InputDecoration(
+                    //     labelText: 'Project',
+                    //   ),
+                    //   items: [
+                    //     for (final project in projects)
+                    //       DropdownMenuItem(
+                    //         value: project.id,
+                    //         child: Text(project.name),
+                    //       ),
+                    //   ],
+                    //   onChanged: (value) => setState(() => _projectId = value),
+                    //   validator: (value) =>
+                    //       value == null ? 'Select a project' : null,
+                    // ),
                     const SizedBox(height: 12),
                     SegmentedButton<TaskPriority>(
                       segments: [
