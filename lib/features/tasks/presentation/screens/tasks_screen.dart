@@ -8,10 +8,14 @@ import 'package:task_m_app/core/widgets/widgets.dart';
 import '../../domain/entities/project_ref.dart';
 import '../../domain/entities/task.dart';
 import '../../domain/entities/task_priority.dart';
+import '../../domain/repositories/task_repository.dart';
 import '../notifiers/tasks_notifier.dart';
 
 class TasksScreen extends ConsumerStatefulWidget {
-  const TasksScreen({super.key});
+  const TasksScreen({super.key, this.projectId, this.projectName});
+
+  final int? projectId;
+  final String? projectName;
 
   @override
   ConsumerState<TasksScreen> createState() => _TasksScreenState();
@@ -21,30 +25,36 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
   @override
   void initState() {
     super.initState();
-    Future.microtask(() => ref.read(tasksNotifierProvider.notifier).refresh());
+    Future.microtask(() {
+      final notifier = ref.read(tasksNotifierProvider.notifier);
+      notifier.applyFilters(TaskFilters(projectId: widget.projectId));
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(tasksNotifierProvider);
+    final isScoped = widget.projectId != null;
     return AppScaffold(
       appBar: AppBar(
-        title: const Text('Tasks'),
+        title: Text(widget.projectName ?? 'Tasks'),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.folder_outlined),
-            tooltip: 'Projects',
-            onPressed: () => context.push(Routes.projects),
-          ),
-          IconButton(
-            icon: const Icon(Icons.person_outline),
-            tooltip: 'Profile',
-            onPressed: () => context.go(Routes.profile),
-          ),
+          if (!isScoped)
+            IconButton(
+              icon: const Icon(Icons.folder_outlined),
+              tooltip: 'Projects',
+              onPressed: () => context.push(Routes.projects),
+            ),
+          if (!isScoped)
+            IconButton(
+              icon: const Icon(Icons.person_outline),
+              tooltip: 'Profile',
+              onPressed: () => context.go(Routes.profile),
+            ),
         ],
       ),
       floatingActionButton: FloatingActionButton(
-        onPressed: _showCreateSheet,
+        onPressed: () => context.push(Routes.taskNew, extra: widget.projectId),
         child: const Icon(Icons.add),
       ),
       body: switch (state) {
@@ -66,14 +76,6 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                   child: _TaskList(tasks: tasks),
                 ),
       },
-    );
-  }
-
-  void _showCreateSheet() {
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      builder: (_) => const _CreateTaskSheet(),
     );
   }
 }
@@ -134,14 +136,41 @@ class _TaskTile extends ConsumerWidget {
     final notifier = ref.read(tasksNotifierProvider.notifier);
     return Dismissible(
       key: ValueKey('task-${task.id}'),
-      direction: DismissDirection.endToStart,
+      // Required alongside secondaryBackground so both swipe directions fire.
+      // ignore: avoid_redundant_argument_values
+      direction: DismissDirection.horizontal,
       background: Container(
+        color: theme.colorScheme.primary,
+        alignment: Alignment.centerLeft,
+        padding: const EdgeInsets.only(left: 24),
+        child: const Icon(Icons.edit_outlined, color: Colors.white),
+      ),
+      secondaryBackground: Container(
         color: theme.colorScheme.error,
         alignment: Alignment.centerRight,
         padding: const EdgeInsets.only(right: 24),
         child: const Icon(Icons.delete_outline, color: Colors.white),
       ),
-      onDismissed: (_) => notifier.delete(task.id),
+      confirmDismiss: (direction) async {
+        if (direction == DismissDirection.startToEnd) {
+          await context.push(Routes.taskEditPath(task.id), extra: task);
+          return false;
+        }
+        return showConfirmDialog(
+          context,
+          title: 'Delete task?',
+          message: 'Delete "${task.title}"? This action cannot be undone.',
+          confirmLabel: 'Delete',
+          destructive: true,
+        );
+      },
+      onDismissed: (_) async {
+        final failure = await notifier.delete(task.id);
+        if (failure != null && context.mounted) {
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text(failure.message)));
+        }
+      },
       child: CheckboxListTile(
         value: task.isDone,
         onChanged: (_) => notifier.toggleDone(task),
@@ -161,27 +190,7 @@ class _TaskTile extends ConsumerWidget {
               _DescriptionPreview(task: task),
               const SizedBox(height: 6),
             ],
-            Row(
-              children: [
-                _PriorityChip(priority: task.priority),
-                if (task.project != null) ...[
-                  const SizedBox(width: 8),
-                  Icon(
-                    Icons.circle,
-                    size: 8,
-                    color: _projectColor(task.project!),
-                  ),
-                  const SizedBox(width: 4),
-                  Flexible(
-                    child: Text(
-                      task.project!.name,
-                      style: theme.textTheme.bodySmall,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ],
-              ],
-            ),
+            _PriorityChip(priority: task.priority),
           ],
         ),
       ),
@@ -234,14 +243,21 @@ Future<void> _showTaskDetail(BuildContext context, Task task) {
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
-    builder: (_) => _TaskDetailSheet(task: task),
+    builder: (_) => _TaskDetailSheet(
+      task: task,
+      onEdit: () {
+        Navigator.of(context).pop();
+        context.push(Routes.taskEditPath(task.id), extra: task);
+      },
+    ),
   );
 }
 
 class _TaskDetailSheet extends StatelessWidget {
-  const _TaskDetailSheet({required this.task});
+  const _TaskDetailSheet({required this.task, required this.onEdit});
 
   final Task task;
+  final void Function() onEdit;
 
   @override
   Widget build(BuildContext context) {
@@ -258,9 +274,17 @@ class _TaskDetailSheet extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                task.title,
-                style: theme.textTheme.titleLarge,
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(task.title, style: theme.textTheme.titleLarge),
+                  ),
+                  TextButton.icon(
+                    onPressed: onEdit,
+                    icon: const Icon(Icons.edit_outlined),
+                    label: const Text('Edit'),
+                  ),
+                ],
               ),
               const SizedBox(height: 12),
               Row(
@@ -316,119 +340,6 @@ class _PriorityChip extends StatelessWidget {
       child: Text(
         priority.value,
         style: theme.textTheme.labelSmall?.copyWith(color: color),
-      ),
-    );
-  }
-}
-
-class _CreateTaskSheet extends ConsumerStatefulWidget {
-  const _CreateTaskSheet();
-
-  @override
-  ConsumerState<_CreateTaskSheet> createState() => _CreateTaskSheetState();
-}
-
-class _CreateTaskSheetState extends ConsumerState<_CreateTaskSheet> {
-  final _formKey = GlobalKey<FormState>();
-  final _titleCtrl = TextEditingController();
-  final _descriptionCtrl = TextEditingController();
-  TaskPriority _priority = TaskPriority.medium;
-  bool _isLoading = false;
-  String? _error;
-
-  @override
-  void dispose() {
-    _titleCtrl.dispose();
-    _descriptionCtrl.dispose();
-    super.dispose();
-  }
-
-  Future<void> _submit() async {
-    if (!_formKey.currentState!.validate()) {
-      return;
-    }
-    setState(() {
-      _isLoading = true;
-      _error = null;
-    });
-    final description = _descriptionCtrl.text.trim();
-    final failure = await ref
-        .read(tasksNotifierProvider.notifier)
-        .create(
-          title: _titleCtrl.text.trim(),
-          description: description.isEmpty ? null : description,
-          priority: _priority,
-        );
-    if (!mounted) {
-      return;
-    }
-    if (failure == null) {
-      Navigator.of(context).pop();
-      return;
-    }
-    setState(() {
-      _isLoading = false;
-      _error = failure.message;
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.only(
-        left: 24,
-        right: 24,
-        top: 24,
-        bottom: MediaQuery.of(context).viewInsets.bottom + 24,
-      ),
-      child: Form(
-        key: _formKey,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text('New task', style: Theme.of(context).textTheme.titleLarge),
-            const SizedBox(height: 16),
-            AppTextField(
-              controller: _titleCtrl,
-              onChanged: (_) {},
-              label: 'Title',
-              validator: (v) =>
-                  (v == null || v.trim().isEmpty) ? 'Title is required' : null,
-            ),
-            const SizedBox(height: 12),
-            AppTextField(
-              controller: _descriptionCtrl,
-              onChanged: (_) {},
-              label: 'Description (optional)',
-              maxLines: 3,
-            ),
-            const SizedBox(height: 12),
-            SegmentedButton<TaskPriority>(
-              segments: [
-                for (final p in TaskPriority.values)
-                  ButtonSegment(value: p, label: Text(p.value)),
-              ],
-              selected: {_priority},
-              onSelectionChanged: (selection) =>
-                  setState(() => _priority = selection.first),
-            ),
-            if (_error != null) ...[
-              const SizedBox(height: 12),
-              Text(
-                _error!,
-                style: Theme.of(context).textTheme.bodySmall
-                    ?.copyWith(color: Theme.of(context).colorScheme.error),
-              ),
-            ],
-            const SizedBox(height: 16),
-            AppButton(
-              label: 'Create',
-              isLoading: _isLoading,
-              onPressed: _submit,
-            ),
-          ],
-        ),
       ),
     );
   }

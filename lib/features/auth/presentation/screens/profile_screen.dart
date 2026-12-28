@@ -30,7 +30,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         title: const Text('Profile'),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_outlined),
-          onPressed: () => context.go(Routes.tasks),
+          onPressed: () => context.go(Routes.projects),
         ),
       ),
       body: SingleChildScrollView(

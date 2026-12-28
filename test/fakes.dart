@@ -19,6 +19,7 @@ final class FakeTaskRepository implements TaskRepository {
 
   final List<Map<String, dynamic>> listCalls = [];
   final List<String> createCalls = [];
+  final List<Map<String, dynamic>> updateCalls = [];
   final List<int> deleteCalls = [];
 
   @override
@@ -67,6 +68,13 @@ final class FakeTaskRepository implements TaskRepository {
     DateTime? dueAt,
     int? projectId,
   }) async {
+    updateCalls.add({
+      'id': id,
+      if (title != null) 'title': title,
+      if (description != null) 'description': description,
+      if (priority != null) 'priority': priority,
+      if (dueAt != null) 'due_at': dueAt,
+    });
     return updateResult ?? Err(const ServerFailure());
   }
 
