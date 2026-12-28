@@ -35,7 +35,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Widget build(BuildContext context) {
     ref.listen<AuthState>(authNotifierProvider, (_, next) {
       if (next is AuthAuthenticated && mounted) {
-        context.go(Routes.tasks);
+        context.go(Routes.projects);
       }
     });
 

@@ -39,7 +39,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   Widget build(BuildContext context) {
     ref.listen<AuthState>(authNotifierProvider, (_, next) {
       if (next is AuthAuthenticated && mounted) {
-        context.go(Routes.tasks);
+        context.go(Routes.projects);
       }
     });
 

@@ -3,12 +3,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:task_m_app/app.dart';
 import 'package:task_m_app/core/error/error.dart';
+import 'package:task_m_app/core/router/app_router.dart';
+import 'package:task_m_app/core/router/routes.dart';
 import 'package:task_m_app/features/auth/domain/entities/user.dart';
 import 'package:task_m_app/features/auth/presentation/providers/auth_providers.dart';
 import 'package:task_m_app/features/auth/presentation/screens/login_screen.dart';
 import 'package:task_m_app/features/auth/presentation/screens/profile_screen.dart';
 import 'package:task_m_app/features/projects/domain/entities/project.dart';
 import 'package:task_m_app/features/projects/presentation/providers/project_providers.dart';
+import 'package:task_m_app/features/tasks/domain/entities/project_ref.dart';
 import 'package:task_m_app/features/tasks/domain/entities/task.dart';
 import 'package:task_m_app/features/tasks/domain/entities/task_priority.dart';
 import 'package:task_m_app/features/tasks/domain/entities/task_status.dart';
@@ -24,6 +27,7 @@ Task _task(int id, {TaskStatus status = TaskStatus.todo}) => Task(
   title: 'Task $id',
   status: status,
   priority: TaskPriority.medium,
+  project: const ProjectRef(id: 1, name: 'Project 1', color: '#3B82F6'),
 );
 
 Project _project(int id) => Project(
@@ -39,7 +43,10 @@ void main() {
   late FakeTaskRepository taskRepo;
   late FakeProjectRepository projectRepo;
 
-  Future<void> pumpApp(WidgetTester tester, {void Function()? setup}) async {
+  Future<ProviderContainer> pumpApp(
+    WidgetTester tester, {
+    void Function()? setup,
+  }) async {
     authRepo = FakeAuthRepository();
     taskRepo = FakeTaskRepository();
     projectRepo = FakeProjectRepository();
@@ -59,9 +66,10 @@ void main() {
       ),
     );
     await tester.pump();
+    return container;
   }
 
-  testWidgets('login → tasks → create task → projects → create project', (
+  testWidgets('login → projects → create project → open tasks → create task', (
     tester,
   ) async {
     await pumpApp(
@@ -86,40 +94,6 @@ void main() {
     await tester.tap(find.widgetWithText(ElevatedButton, 'Sign in'));
     await tester.pumpAndSettle();
 
-    expect(find.text('No tasks yet'), findsOneWidget);
-
-    taskRepo.listResult = Ok([_task(1), _task(2)]);
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pumpAndSettle();
-    await tester.enterText(
-      find.widgetWithText(TextFormField, 'Title'),
-      'Write E2E test',
-    );
-    taskRepo.createResult = Ok(
-      const Task(
-        id: 99,
-        title: 'Write E2E test',
-        status: TaskStatus.todo,
-        priority: TaskPriority.medium,
-      ),
-    );
-    taskRepo.listResult = Ok([
-      ...[_task(1), _task(2)],
-      const Task(
-        id: 99,
-        title: 'Write E2E test',
-        status: TaskStatus.todo,
-        priority: TaskPriority.medium,
-      ),
-    ]);
-    await tester.tap(find.widgetWithText(ElevatedButton, 'Create'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Write E2E test'), findsOneWidget);
-    expect(taskRepo.createCalls, ['Write E2E test']);
-
-    await tester.tap(find.byIcon(Icons.folder_outlined));
-    await tester.pumpAndSettle();
     expect(find.text('No projects yet'), findsOneWidget);
 
     projectRepo.createResult = Ok(_project(5));
@@ -140,6 +114,41 @@ void main() {
 
     expect(find.text('Inbox'), findsOneWidget);
     expect(projectRepo.createCalls.single['name'], 'Inbox');
+
+    await tester.tap(find.text('Inbox'));
+    await tester.pumpAndSettle();
+    expect(find.text('No tasks yet'), findsOneWidget);
+
+    taskRepo.createResult = Ok(
+      const Task(
+        id: 99,
+        title: 'Write E2E test',
+        status: TaskStatus.todo,
+        priority: TaskPriority.medium,
+        project: ProjectRef(id: 5, name: 'Inbox', color: '#3B82F6'),
+      ),
+    );
+    taskRepo.listResult = Ok([
+      const Task(
+        id: 99,
+        title: 'Write E2E test',
+        status: TaskStatus.todo,
+        priority: TaskPriority.medium,
+        project: ProjectRef(id: 5, name: 'Inbox', color: '#3B82F6'),
+      ),
+    ]);
+    await tester.tap(find.byIcon(Icons.add));
+    await tester.pumpAndSettle();
+    expect(find.byType(TaskFormScreen), findsOneWidget);
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Title'),
+      'Write E2E test',
+    );
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Create'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Write E2E test'), findsOneWidget);
+    expect(taskRepo.createCalls, ['Write E2E test']);
   });
 
   testWidgets('task description shows in the tile and opens on tap', (
@@ -151,6 +160,7 @@ void main() {
       tester,
       setup: () {
         authRepo.meResult = const Ok(_user);
+        projectRepo.listResult = Ok([_project(1)]);
         taskRepo.listResult = Ok([
           const Task(
             id: 1,
@@ -170,6 +180,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    await tester.tap(find.text('Project 1'));
+    await tester.pumpAndSettle();
+
     expect(find.text(longDescription), findsOneWidget);
     expect(find.text('No description here'), findsOneWidget);
 
@@ -184,18 +197,21 @@ void main() {
   testWidgets('authenticated session shows tasks and logs out from profile', (
     tester,
   ) async {
-    await pumpApp(
+    final container = await pumpApp(
       tester,
       setup: () {
         authRepo.meResult = const Ok(_user);
+        projectRepo.listResult = Ok([_project(1)]);
         taskRepo.listResult = Ok([_task(1)]);
       },
     );
     await tester.pumpAndSettle();
 
+    await tester.tap(find.text('Project 1'));
+    await tester.pumpAndSettle();
     expect(find.text('Task 1'), findsOneWidget);
 
-    await tester.tap(find.byIcon(Icons.person_outline));
+    container.read(routerProvider).go(Routes.profile);
     await tester.pumpAndSettle();
     expect(find.byType(ProfileScreen), findsOneWidget);
     expect(find.text('Log out'), findsOneWidget);
@@ -216,9 +232,6 @@ void main() {
         projectRepo.listResult = Ok([_project(1)]);
       },
     );
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.byIcon(Icons.folder_outlined));
     await tester.pumpAndSettle();
 
     await tester.tap(find.byIcon(Icons.more_vert));
@@ -246,9 +259,6 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byIcon(Icons.folder_outlined));
-    await tester.pumpAndSettle();
-
     await tester.tap(find.byIcon(Icons.more_vert));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Delete'));
@@ -271,9 +281,6 @@ void main() {
         projectRepo.listResult = Ok([_project(1)]);
       },
     );
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.byIcon(Icons.folder_outlined));
     await tester.pumpAndSettle();
 
     await tester.tap(find.byIcon(Icons.more_vert));
@@ -301,9 +308,6 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byIcon(Icons.folder_outlined));
-    await tester.pumpAndSettle();
-
     await tester.drag(find.text('Project 1'), const Offset(-480, 0));
     await tester.pumpAndSettle();
 
@@ -320,11 +324,14 @@ void main() {
       tester,
       setup: () {
         authRepo.meResult = const Ok(_user);
+        projectRepo.listResult = Ok([_project(1)]);
         taskRepo.listResult = Ok([_task(1)]);
       },
     );
     await tester.pumpAndSettle();
 
+    await tester.tap(find.text('Project 1'));
+    await tester.pumpAndSettle();
     await tester.drag(find.text('Task 1'), const Offset(480, 0));
     await tester.pumpAndSettle();
 
@@ -340,11 +347,14 @@ void main() {
       tester,
       setup: () {
         authRepo.meResult = const Ok(_user);
+        projectRepo.listResult = Ok([_project(1)]);
         taskRepo.listResult = Ok([_task(1)]);
       },
     );
     await tester.pumpAndSettle();
 
+    await tester.tap(find.text('Project 1'));
+    await tester.pumpAndSettle();
     await tester.drag(find.text('Task 1'), const Offset(-480, 0));
     await tester.pumpAndSettle();
 
@@ -363,11 +373,14 @@ void main() {
       tester,
       setup: () {
         authRepo.meResult = const Ok(_user);
+        projectRepo.listResult = Ok([_project(1)]);
         taskRepo.listResult = Ok([_task(1)]);
       },
     );
     await tester.pumpAndSettle();
 
+    await tester.tap(find.text('Project 1'));
+    await tester.pumpAndSettle();
     await tester.drag(find.text('Task 1'), const Offset(-480, 0));
     await tester.pumpAndSettle();
 
@@ -383,11 +396,14 @@ void main() {
       tester,
       setup: () {
         authRepo.meResult = const Ok(_user);
+        projectRepo.listResult = Ok([_project(1)]);
         taskRepo.listResult = Ok([]);
       },
     );
     await tester.pumpAndSettle();
 
+    await tester.tap(find.text('Project 1'));
+    await tester.pumpAndSettle();
     await tester.tap(find.byIcon(Icons.add));
     await tester.pumpAndSettle();
     expect(find.byType(TaskFormScreen), findsOneWidget);
@@ -414,6 +430,7 @@ void main() {
         title: 'Write tests',
         status: TaskStatus.todo,
         priority: TaskPriority.medium,
+        project: ProjectRef(id: 1, name: 'Project 1', color: '#3B82F6'),
       ),
     ]);
     await tester.tap(find.widgetWithText(ElevatedButton, 'Create'));
@@ -430,11 +447,14 @@ void main() {
       tester,
       setup: () {
         authRepo.meResult = const Ok(_user);
+        projectRepo.listResult = Ok([_project(1)]);
         taskRepo.listResult = Ok([_task(1)]);
       },
     );
     await tester.pumpAndSettle();
 
+    await tester.tap(find.text('Project 1'));
+    await tester.pumpAndSettle();
     await tester.drag(find.text('Task 1'), const Offset(480, 0));
     await tester.pumpAndSettle();
 
@@ -452,6 +472,7 @@ void main() {
         title: 'Renamed from form',
         status: TaskStatus.todo,
         priority: TaskPriority.medium,
+        project: const ProjectRef(id: 1, name: 'Project 1', color: '#3B82F6'),
       ),
     ]);
     await tester.tap(find.widgetWithText(ElevatedButton, 'Save'));

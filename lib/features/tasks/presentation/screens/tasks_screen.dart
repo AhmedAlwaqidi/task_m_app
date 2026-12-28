@@ -8,10 +8,14 @@ import 'package:task_m_app/core/widgets/widgets.dart';
 import '../../domain/entities/project_ref.dart';
 import '../../domain/entities/task.dart';
 import '../../domain/entities/task_priority.dart';
+import '../../domain/repositories/task_repository.dart';
 import '../notifiers/tasks_notifier.dart';
 
 class TasksScreen extends ConsumerStatefulWidget {
-  const TasksScreen({super.key});
+  const TasksScreen({super.key, this.projectId, this.projectName});
+
+  final int? projectId;
+  final String? projectName;
 
   @override
   ConsumerState<TasksScreen> createState() => _TasksScreenState();
@@ -21,30 +25,39 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
   @override
   void initState() {
     super.initState();
-    Future.microtask(() => ref.read(tasksNotifierProvider.notifier).refresh());
+    Future.microtask(() {
+      final notifier = ref.read(tasksNotifierProvider.notifier);
+      notifier.applyFilters(TaskFilters(projectId: widget.projectId));
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(tasksNotifierProvider);
+    final isScoped = widget.projectId != null;
     return AppScaffold(
       appBar: AppBar(
-        title: const Text('Tasks'),
+        title: Text(widget.projectName ?? 'Tasks'),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.folder_outlined),
-            tooltip: 'Projects',
-            onPressed: () => context.push(Routes.projects),
-          ),
-          IconButton(
-            icon: const Icon(Icons.person_outline),
-            tooltip: 'Profile',
-            onPressed: () => context.go(Routes.profile),
-          ),
+          if (!isScoped)
+            IconButton(
+              icon: const Icon(Icons.folder_outlined),
+              tooltip: 'Projects',
+              onPressed: () => context.push(Routes.projects),
+            ),
+          if (!isScoped)
+            IconButton(
+              icon: const Icon(Icons.person_outline),
+              tooltip: 'Profile',
+              onPressed: () => context.go(Routes.profile),
+            ),
         ],
       ),
       floatingActionButton: FloatingActionButton(
-        onPressed: () => context.push(Routes.taskNew),
+        onPressed: () => context.push(
+          Routes.taskNew,
+          extra: widget.projectId,
+        ),
         child: const Icon(Icons.add),
       ),
       body: switch (state) {

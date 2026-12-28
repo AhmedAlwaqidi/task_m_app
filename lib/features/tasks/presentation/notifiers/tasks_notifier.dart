@@ -147,6 +147,7 @@ final class TasksNotifier extends Notifier<TasksState> {
     String? description,
     TaskPriority? priority,
     DateTime? dueAt,
+    int? projectId,
   }) async {
     final result = await _repository.update(
       id,
@@ -154,6 +155,7 @@ final class TasksNotifier extends Notifier<TasksState> {
       description: description,
       priority: priority,
       dueAt: dueAt,
+      projectId: projectId,
     );
     return result.fold(
       onOk: (updated) {

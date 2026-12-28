@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import 'package:task_m_app/core/router/routes.dart';
 import 'package:task_m_app/core/widgets/widgets.dart';
 
 import '../../domain/entities/project.dart';
@@ -30,7 +32,9 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
     final state = ref.watch(projectsNotifierProvider);
     return AppScaffold(
       appBar: AppBar(
-        title: const Text('Projects'),
+        title: _showArchived
+            ? const Text('Archived Projects')
+            : const Text('Projects'),
         actions: [
           IconButton(
             icon: Icon(_showArchived ? Icons.archive : Icons.archive_outlined),
@@ -56,9 +60,13 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
         ),
         ProjectsLoaded(:final projects) =>
           projects.isEmpty
-              ? const EmptyState(
-                  title: 'No projects yet',
-                  message: 'Tap + to create a project and organize your tasks.',
+              ? EmptyState(
+                  title: (_showArchived
+                      ? 'No archived projects'
+                      : 'No projects yet'),
+                  message: (_showArchived
+                      ? 'The archived projects well be listed here'
+                      : 'Tap + to create a project and organize your tasks.'),
                   icon: Icons.folder_outlined,
                 )
               : RefreshIndicator(
@@ -121,6 +129,8 @@ class _ProjectTile extends ConsumerWidget {
         return ok;
       },
       child: ListTile(
+        onTap: () =>
+            context.push(Routes.projectTasksPath(project.id), extra: project),
         leading: CircleAvatar(
           backgroundColor: _projectColor(project.color),
           radius: 14,
@@ -146,8 +156,7 @@ class _ProjectTile extends ConsumerWidget {
               final ok = await showConfirmDialog(
                 context,
                 title: 'Archive project?',
-                message:
-                    'Archive "${project.name}"? You can restore it later.',
+                message: 'Archive "${project.name}"? You can restore it later.',
                 confirmLabel: 'Archive',
               );
               if (!ok) {
