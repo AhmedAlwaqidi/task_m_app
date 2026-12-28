@@ -105,6 +105,7 @@ final class TasksNotifier extends Notifier<TasksState> {
   /// Applies new filters and reloads from page 1.
   Future<void> applyFilters(TaskFilters newFilters) async {
     _filters = newFilters;
+    state = const TasksLoading();
     await refresh();
   }
 
