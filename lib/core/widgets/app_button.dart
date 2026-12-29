@@ -24,13 +24,6 @@ class AppButton extends StatelessWidget {
       child: isSecondary
           ? OutlinedButton.icon(
               onPressed: isLoading ? null : onPressed,
-              icon: isLoading
-                  ? const SizedBox(
-                      width: 16,
-                      height: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : Icon(icon ?? Icons.add, size: 18),
               label: isLoading
                   ? const SizedBox(
                       width: 16,
@@ -41,16 +34,6 @@ class AppButton extends StatelessWidget {
             )
           : ElevatedButton.icon(
               onPressed: isLoading ? null : onPressed,
-              icon: isLoading
-                  ? const SizedBox(
-                      width: 16,
-                      height: 16,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: Colors.white,
-                      ),
-                    )
-                  : Icon(icon ?? Icons.add, size: 18),
               label: isLoading
                   ? const SizedBox(
                       width: 16,

@@ -129,7 +129,10 @@ class _EditProfileCardState extends ConsumerState<_EditProfileCard> {
     });
     final failure = await ref
         .read(authNotifierProvider.notifier)
-        .updateProfile(name: _nameCtrl.text.trim());
+        .updateProfile(
+          name: _nameCtrl.text.trim(),
+          email: _emailCtrl.text.trim(),
+        );
     if (!mounted) {
       return;
     }
