@@ -46,6 +46,11 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
                   .applyFilters(ProjectFilters(includeArchived: _showArchived));
             },
           ),
+          IconButton(
+            icon: const Icon(Icons.settings),
+            tooltip: 'Profile',
+            onPressed: () => context.push(Routes.profile),
+          ),
         ],
       ),
       floatingActionButton: FloatingActionButton(
